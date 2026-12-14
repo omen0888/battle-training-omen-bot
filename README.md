@@ -22,6 +22,10 @@ locally with the official SDK, and uploaded it to the ladder.
 - **Range keeping:** MBTs fight near 72% of gun range, scouts kite near max
   range, hurt units back off when outnumbered.
 - **Leading shots:** direct-fire aim leads the target by shell flight time.
+- **Objectives (v3, 15 Dec 2026):** units spread across control points
+  (penalty for a point a teammate already took), a holder stays on a point
+  we own instead of abandoning it, and nobody rushes the centre before it
+  opens (Season 3 centre unlocks at tick 500; flanks score from tick 0).
 
 ## Local test results (official SDK, Season 3 rules)
 
@@ -30,6 +34,13 @@ locally with the official SDK, and uploaded it to the ladder.
 - **47-33-0, 58.8% win rate** (starter controller baseline: 36.3% on the same set)
 - vs brawler 9-11, vs holder 14-6, vs random 15-5, vs hunter 9-11
 - Upload smoke test: passed nature/city/bridge, 0 timeouts, 0 exceptions
+
+**v3 A/B (15 Dec 2026):** server scrimmages vs the four house bots
+(brawler/holder/hunter/random), same two seeds per opponent, two-game sets:
+v2 went 3W-2L-3D (9/16 games, objective score 25,049–46,469); v3 went
+4W-0L-4D (12/16 games, objective score 51,223–44,929). Upload smoke test
+city-map blocked share dropped 23.5% → 3.3%. v3 is live on the ladder and
+won its first ranked set 2–0.
 
 The bot is new on the ladder, so its rating is still settling — check the
 [bot page](https://battle.training/bots/omen0888-muse) for live results.
