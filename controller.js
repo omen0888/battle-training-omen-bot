@@ -88,6 +88,7 @@ globalThis.controller = {
     for (const c of contacts) {
       if (!focus || c.hpFrac < focus.hpFrac) focus = c;
     }
+    const chosenObj = {}; // objective index -> units already assigned (spread, don't stack)
     alive.forEach((u, idx) => {
       const spec = rules.units[u.kind];
       const order = { id: u.id };
@@ -110,13 +111,21 @@ globalThis.controller = {
         } // else hold position and shoot
       }
       if (!goal && !(target && td <= maxR)) {
-        // objective: spread units — each takes best weight/dist with idx offset penalty
-        let best = null, bs = -1;
-        for (const ob of o.objectives || []) {
-          if (ob.owner === side && ob.state === "held") continue;
-          const s = ob.weight / (1 + dist(u.x, u.y, ob.x, ob.y) / FP);
-          if (s > bs) { bs = s; best = ob; }
-        }
+        // objective: spread units across points (penalise points already
+        // taken by a teammate), keep a holder on a point we own instead of
+        // abandoning it, and don't rush the centre before it opens (s3:
+        // centre weight 4 unlocks at tick 500, flanks score from tick 0).
+        let best = null, bs = -1, bestIdx = -1;
+        const centreOpensAt = rules.objectives?.centreOpensAt ?? 0;
+        const centreWeight = rules.objectives?.centreWeight ?? 99;
+        (o.objectives || []).forEach((ob, oi) => {
+          let s = ob.weight / (1 + dist(u.x, u.y, ob.x, ob.y) / FP);
+          if (ob.owner === side && ob.state === "held") s *= 0.55; // defend, don't abandon
+          if (o.tick < centreOpensAt && ob.weight >= centreWeight) s *= 0.25;
+          s /= 1 + (chosenObj[oi] || 0) * 1.5; // spread across points
+          if (s > bs) { bs = s; best = ob; bestIdx = oi; }
+        });
+        if (bestIdx >= 0) chosenObj[bestIdx] = (chosenObj[bestIdx] || 0) + 1;
         if (best) {
           // offset around objective so hulls don't stack/block each other
           const a = (idx / Math.max(1, alive.length)) * Math.PI * 2;
